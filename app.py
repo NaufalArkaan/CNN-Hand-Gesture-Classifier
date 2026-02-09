@@ -67,17 +67,36 @@ if st.button("🔍 Predict Gesture Pattern"):
     else:
         with st.spinner("Analyzing gesture pattern..."):
             pred = model.predict(img)[0]
-            confidence = float(np.max(pred))
-            class_id = int(np.argmax(pred))
 
-        st.write(f"Confidence Score: **{confidence:.2f}**")
+        confidence = float(np.max(pred))
+        class_id = int(np.argmax(pred))
+
+        st.subheader("Prediction Confidence")
+        st.progress(min(confidence, 1.0))
+        st.write(f"Confidence Score: **{confidence*100:.1f}%**")
+
+        if confidence >= 0.8:
+            st.success("High confidence prediction")
+        elif confidence >= 0.5:
+            st.info("Medium confidence prediction")
+        else:
+            st.warning("Low confidence prediction")
 
         if confidence < CONFIDENCE_THRESHOLD:
             st.warning("Gesture pattern not recognized")
         else:
             st.success(f"Detected: **{label_map[class_id]}**")
 
+        st.subheader("Top-3 Gesture Patterns")
+
+        top3_idx = np.argsort(pred)[-3:][::-1]
+
+        for rank, idx in enumerate(top3_idx, start=1):
+            st.write(
+                f"{rank}. **{label_map[idx]}** — {pred[idx]*100:.1f}%"
+            )
+
 st.caption(
-    "Educational & research prototype. "
-    "Predictions depend on dataset similarity and input conditions."
+    "Learning-based prototype. Predictions depend on dataset similarity "
+    "and input conditions."
 )
